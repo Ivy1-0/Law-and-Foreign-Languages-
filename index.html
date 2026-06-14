@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>LexCourse Hub | Legal English & IR Study Notes</title>
+    <!-- jsPDF library for real PDF generation from excerpts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Optional Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f7fc;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            padding: 2rem 1.5rem;
+            color: #1a2c3e;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* header & download bar */
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #0b2b3b, #1c5d7a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            color: #2c6e8f;
+            border-left: 4px solid #2c6e8f;
+            padding-left: 1rem;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .download-panel {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            padding: 1.2rem 1.8rem;
+            margin: 1.8rem 0 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-pdf {
+            background: #e63946;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-pdf.secondary {
+            background: #1e6091;
+        }
+
+        .btn-pdf:hover {
+            filter: brightness(0.92);
+            transform: translateY(-1px);
+        }
+
+        .info-badge {
+            font-size: 0.85rem;
+            background: #e9ecef;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            color: #2c3e50;
+        }
+
+        /* two-column layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .course-section {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: 0.2s;
+        }
+
+        .section-header {
+            background: #ffffffea;
+            padding: 1.2rem 1.8rem;
+            border-bottom: 2px solid #dee2e6;
+            backdrop-filter: blur(2px);
+        }
+
+        .section-header h2 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header h2 i {
+            font-size: 1.6rem;
+            color: #1e6091;
+        }
+
+        .add-course {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .add-course input {
+            flex: 1;
+            padding: 8px 14px;
+            border: 1px solid #ced4da;
+            border-radius: 40px;
+            font-size: 0.85rem;
+        }
+
+        .add-course button {
+            background: #2c6e8f;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .courses-list {
+            padding: 1rem 1.5rem 1.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.4rem;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .course-card {
+            background: #fefefe;
+            border-radius: 24px;
+            border: 1px solid #e2e8f0;
+            padding: 1.1rem 1.2rem;
+            transition: 0.1s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .course-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            color: #0f3b4f;
+            border-left: 4px solid #3b9ac6;
+            padding-left: 10px;
+        }
+
+        .delete-course {
+            background: none;
+            border: none;
+            color: #b91c1c;
+            font-size: 0.8rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: 0.2s;
+        }
+
+        .delete-course:hover {
+            opacity: 1;
+        }
+
+        .note-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .note-text {
+            width: 100%;
+            border-radius: 20px;
+            border: 1px solid #cbd5e1;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            resize: vertical;
+            background: #fafcff;
+            transition: 0.1s;
+        }
+
+        .note-text:focus {
+            border-color: #2c6e8f;
+            outline: none;
+            background: white;
+        }
+
+        .save-note {
+            align-self: flex-end;
+            background: #e9ecef;
+            border: none;
+            padding: 5px 18px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.1s;
+        }
+
+        .save-note:hover {
+            background: #d4dfe9;
+        }
+
+        .empty-msg {
+            color: #6c757d;
+            text-align: center;
+            padding: 1.5rem;
+            font-style: italic;
+        }
+
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #5f7d95;
+            border-top: 1px solid #cbdde9;
+            padding-top: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 1.8rem;
+            }
+            body {
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-gavel"></i> · <i class="fas fa-globe"></i> CourseNote Hub</h1>
+        <div class="sub">Download source PDFs (based on real excerpts) + add study notes for every course</div>
+    </div>
+
+    <!-- Download panel -->
+    <div class="download-panel">
+        <div class="info-badge"><i class="fas fa-file-pdf"></i> original course materials</div>
+        <div class="btn-group">
+            <button id="downloadLegalPdf" class="btn-pdf"><i class="fas fa-download"></i> 📘 Legal English PDF</button>
+            <button id="downloadIrPdf" class="btn-pdf secondary"><i class="fas fa-download"></i> 🌍 International Relations PDF</button>
+        </div>
+    </div>
+
+    <!-- Two column dashboard: Legal English & IR courses -->
+    <div class="dashboard">
+        <!-- LEFT: LEGAL ENGLISH COURSES -->
+        <div class="course-section">
+            <div class="section-header">
+                <h2><i class="fas fa-balance-scale"></i> International Legal English</h2>
+                <div class="add-course">
+                    <input type="text" id="newLegalCourseName" placeholder="Add new course (e.g., Mooting Skills)" autocomplete="off">
+                    <button id="addLegalCourseBtn"><i class="fas fa-plus-circle"></i> Add course</button>
+                </div>
+            </div>
+            <div id="legalCoursesContainer" class="courses-list">
+                <!-- dynamic courses will be injected here -->
+            </div>
+        </div>
+
+        <!-- RIGHT: INTERNATIONAL RELATIONS COURSES -->
+        <div class="course-section">
+            <div class="section-header">
+                <h2><i class="fas fa-handshake"></i> International Relations</h2>
+                <div class="add-course">
+                    <input type="text" id="newIrCourseName" placeholder="Add new topic (e.g., Global Governance)" autocomplete="off">
+                    <button id="addIrCourseBtn"><i class="fas fa-plus-circle"></i> Add course</button>
+                </div>
+            </div>
+            <div id="irCoursesContainer" class="courses-list">
+                <!-- dynamic IR courses -->
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-sticky-note"></i> All notes are saved automatically in your browser (localStorage). Add unlimited custom courses. 
+        Click "Download PDF" to get compiled course excerpts from the original materials.
+    </footer>
+</div>
+
+<script>
+    // ---------- STATIC COURSE DATA (based on the provided PDFs) ----------
+    // Legal English core courses (inspired by Unit 6,7,8,9,10 and reading content)
+    const staticLegalCourses = [
+        { id: "legal_commercial_law", title: "Commercial Law (UCC, agency, breach of contract)" },
+        { id: "legal_real_property", title: "Real Property Law / Land Law & Conveyancing" },
+        { id: "legal_litigation_arb", title: "Litigation & Arbitration (dispute resolution)" },
+        { id: "legal_international_law", title: "International Law (EU law, patents, WTO)" },
+        { id: "legal_comparative_law", title: "Comparative Law & Legal Systems" },
+        { id: "legal_contract_tort", title: "Contract Law & Tort Law (core subjects)" },
+        { id: "legal_legal_writing", title: "Legal Research & Writing (briefs, memoranda)" },
+        { id: "legal_agency_bank", title: "Agency, Banking & Secured Transactions" }
+    ];
+
+    // International Relations static courses (based on IR excerpt: traditions, realism, great divide etc)
+    const staticIrCourses = [
+        { id: "ir_what_is", title: "What is International Relations? (definitions, scope)" },
+        { id: "ir_great_divide", title: "The 'Great Divide': Domestic vs. International Politics" },
+        { id: "ir_realism", title: "Realism: anarchy, power politics, security dilemma" },
+        { id: "ir_liberalism", title: "Liberalism: institutions, cooperation, peace through law" },
+        { id: "ir_traditions", title: "Traditions of Thought (Realism, Rationalism, Revolutionism)" },
+        { id: "ir_origins", title: "Origins of IR discipline (post-WWI, League of Nations)" },
+        { id: "ir_anarchy", title: "Anarchy Problematique & Kenneth Waltz" },
+        { id: "ir_thucydides", title: "Thucydides & The Melian Dialogue (realism debate)" }
+    ];
+
+    // --- Data structures ---
+    // For each section we maintain an array of course objects: { id (unique), title, isStatic? }
+    let legalCourses = [];
+    let irCourses = [];
+
+    // LocalStorage keys
+    const STORAGE_LEGAL_COURSES = "notebook_legal_courses";
+    const STORAGE_IR_COURSES = "notebook_ir_courses";
+    const NOTE_PREFIX = "course_note_";      // + courseId
+
+    // Helper: save notes for a specific courseId
+    function saveNoteToStorage(courseId, noteText) {
+        localStorage.setItem(NOTE_PREFIX + courseId, noteText);
+    }
+
+    function getNoteFromStorage(courseId) {
+        return localStorage.getItem(NOTE_PREFIX + courseId) || "";
+    }
+
+    // Save course lists to localStorage
+    function persistCourseLists() {
+        localStorage.setItem(STORAGE_LEGAL_COURSES, JSON.stringify(legalCourses.map(c => ({ id: c.id, title: c.title, isStatic: c.isStatic }))));
+        localStorage.setItem(STORAGE_IR_COURSES, JSON.stringify(irCourses.map(c => ({ id: c.id, title: c.title, isStatic: c.isStatic }))));
+    }
+
+    // Load courses from localStorage or init static
+    function loadCourses() {
+        const storedLegal = localStorage.getItem(STORAGE_LEGAL_COURSES);
+        if (storedLegal) {
+            const parsed = JSON.parse(storedLegal);
+            legalCourses = parsed.map(c => ({ id: c.id, title: c.title, isStatic: c.isStatic || false }));
+        } else {
+            legalCourses = staticLegalCourses.map(c => ({ id: c.id, title: c.title, isStatic: true }));
+        }
+
+        const storedIr = localStorage.getItem(STORAGE_IR_COURSES);
+        if (storedIr) {
+            const parsed = JSON.parse(storedIr);
+            irCourses = parsed.map(c => ({ id: c.id, title: c.title, isStatic: c.isStatic || false }));
+        } else {
+            irCourses = staticIrCourses.map(c => ({ id: c.id, title: c.title, isStatic: true }));
+        }
+    }
+
+    // Render functions
+    function renderLegalCourses() {
+        const container = document.getElementById('legalCoursesContainer');
+        if (!container) return;
+        if (legalCourses.length === 0) {
+            container.innerHTML = `<div class="empty-msg"><i class="far fa-folder-open"></i> No courses yet. Add one above.</div>`;
+            return;
+        }
+        container.innerHTML = '';
+        legalCourses.forEach(course => {
+            const savedNote = getNoteFromStorage(course.id);
+            const card = document.createElement('div');
+            card.className = 'course-card';
+            card.dataset.id = course.id;
+            card.innerHTML = `
+                <div class="course-title">
+                    <span><i class="fas fa-book-open"></i> ${escapeHtml(course.title)}</span>
+                    ${!course.isStatic ? `<button class="delete-course" data-id="${course.id}" title="Delete course"><i class="fas fa-trash-alt"></i> Remove</button>` : `<span style="font-size:0.7rem; color:#8395a7;">📌 core</span>`}
+                </div>
+                <div class="note-area">
+                    <textarea class="note-text" data-id="${course.id}" placeholder="Add your personal notes, case summaries, or exam reminders...">${escapeHtml(savedNote)}</textarea>
+                    <button class="save-note" data-id="${course.id}"><i class="fas fa-save"></i> Save note</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        // attach event listeners for save + delete
+        document.querySelectorAll('.save-note').forEach(btn => {
+            btn.removeEventListener('click', handleSaveNote);
+            btn.addEventListener('click', handleSaveNote);
+        });
+        document.querySelectorAll('.delete-course').forEach(btn => {
+            btn.removeEventListener('click', handleDeleteCourse);
+            btn.addEventListener('click', handleDeleteCourse);
+        });
+        // attach textarea realtime optional, but we keep save button
+        document.querySelectorAll('.note-text').forEach(textarea => {
+            textarea.removeEventListener('input', null);
+        });
+    }
+
+    function renderIrCourses() {
+        const container = document.getElementById('irCoursesContainer');
+        if (!container) return;
+        if (irCourses.length === 0) {
+            container.innerHTML = `<div class="empty-msg"><i class="far fa-folder-open"></i> No IR topics yet. Add above.</div>`;
+            return;
+        }
+        container.innerHTML = '';
+        irCourses.forEach(course => {
+            const savedNote = getNoteFromStorage(course.id);
+            const card = document.createElement('div');
+            card.className = 'course-card';
+            card.dataset.id = course.id;
+            card.innerHTML = `
+                <div class="course-title">
+                    <span><i class="fas fa-globe-americas"></i> ${escapeHtml(course.title)}</span>
+                    ${!course.isStatic ? `<button class="delete-course" data-id="${course.id}" title="Delete course"><i class="fas fa-trash-alt"></i> Remove</button>` : `<span style="font-size:0.7rem; color:#8395a7;">📖 core</span>`}
+                </div>
+                <div class="note-area">
+                    <textarea class="note-text" data-id="${course.id}" placeholder="Add key IR theories, scholars, or exam notes...">${escapeHtml(savedNote)}</textarea>
+                    <button class="save-note" data-id="${course.id}"><i class="fas fa-save"></i> Save note</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        document.querySelectorAll('#irCoursesContainer .save-note').forEach(btn => {
+            btn.removeEventListener('click', handleSaveNote);
+            btn.addEventListener('click', handleSaveNote);
+        });
+        document.querySelectorAll('#irCoursesContainer .delete-course').forEach(btn => {
+            btn.removeEventListener('click', handleDeleteCourse);
+            btn.addEventListener('click', handleDeleteCourse);
+        });
+    }
+
+    function handleSaveNote(e) {
+        const btn = e.currentTarget;
+        const courseId = btn.getAttribute('data-id');
+        const card = btn.closest('.course-card');
+        const textarea = card.querySelector('.note-text');
+        if (textarea && courseId) {
+            const newNote = textarea.value;
+            saveNoteToStorage(courseId, newNote);
+            // visual feedback
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Saved!';
+            setTimeout(() => { btn.innerHTML = originalText; }, 1200);
+        }
+    }
+
+    function handleDeleteCourse(e) {
+        const btn = e.currentTarget;
+        const courseId = btn.getAttribute('data-id');
+        // identify from which section
+        const isLegalSection = !!document.getElementById('legalCoursesContainer')?.contains(btn);
+        if (isLegalSection) {
+            const index = legalCourses.findIndex(c => c.id === courseId);
+            if (index !== -1 && !legalCourses[index].isStatic) {
+                legalCourses.splice(index, 1);
+                persistCourseLists();
+                renderLegalCourses();
+                // also remove note from storage
+                localStorage.removeItem(NOTE_PREFIX + courseId);
+            } else if (legalCourses[index]?.isStatic) {
+                alert("Core course from the syllabus cannot be deleted, but you can clear its notes.");
+            }
+        } else {
+            const index = irCourses.findIndex(c => c.id === courseId);
+            if (index !== -1 && !irCourses[index].isStatic) {
+                irCourses.splice(index, 1);
+                persistCourseLists();
+                renderIrCourses();
+                localStorage.removeItem(NOTE_PREFIX + courseId);
+            } else if (irCourses[index]?.isStatic) {
+                alert("Core IR module cannot be deleted. Add your own custom topics instead.");
+            }
+        }
+    }
+
+    // Add new course: legal section
+    function addLegalCourse() {
+        const input = document.getElementById('newLegalCourseName');
+        const title = input.value.trim();
+        if (!title) return;
+        const newId = `legal_custom_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
+        legalCourses.push({ id: newId, title: title, isStatic: false });
+        persistCourseLists();
+        renderLegalCourses();
+        input.value = '';
+    }
+
+    function addIrCourse() {
+        const input = document.getElementById('newIrCourseName');
+        const title = input.value.trim();
+        if (!title) return;
+        const newId = `ir_custom_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
+        irCourses.push({ id: newId, title: title, isStatic: false });
+        persistCourseLists();
+        renderIrCourses();
+        input.value = '';
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // ---------- PDF GENERATION (using jsPDF, based on authentic course excerpts) ----------
+    async function generateLegalEnglishPdf() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.text("Introduction to International Legal English", 40, 50);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'normal');
+        doc.text("Core syllabus & commercial law excerpt — based on actual course material", 40, 75);
+        doc.line(40, 85, 550, 85);
+        let y = 110;
+        const addText = (text, fontSize = 10) => {
+            if (y > 750) { doc.addPage(); y = 40; }
+            doc.setFontSize(fontSize);
+            const lines = doc.splitTextToSize(text, 500);
+            doc.text(lines, 40, y);
+            y += (lines.length * (fontSize + 3)) + 6;
+        };
+        addText("📚 COURSE STRUCTURE (Units 6–10 & Core Topics)", 12);
+        addText("• Unit 6: Commercial Law – agency, UCC, UNCITRAL, breach of contract, international trade.");
+        addText("• Unit 7: Real Property Law – land law, conveyancing, tenancy agreements, buy-to-let.");
+        addText("• Unit 8: Litigation & Arbitration – dispute resolution, letter before action, lawyer-client interview.");
+        addText("• Unit 9: International Law – EU law, US patent laws, multilateral treaties, Microsoft v. AT&T.");
+        addText("• Unit 10: Comparative Law – legal translation, asset protection, cross-jurisdictional comparison.");
+        addText(" ");
+        addText("🔍 Key Terminology (from readings): collateral, indemnity, negotiable instruments, secured transactions, commercial agent (Directive 86/653), goodwill, restraint of trade.", 9);
+        addText(" ");
+        addText("📄 EXCERPT – Commercial Agency & Regulation 17 (from Unit 6):", 11);
+        addText(`"The Commercial Agents (Council Directive) Regulations 1993 implements EU Directive 86/653. Under Regulation 17, commercial agents may be entitled to indemnity or compensation after termination, based on new customers brought and substantial benefits."`, 9);
+        addText(" ");
+        addText("✍️ Legal Writing & Research: drafting contracts, legal memoranda, case briefs, citation formats (Bluebook).", 9);
+        addText("🎓 Course designed for classroom/self-study, focusing on language skills for lawyers. This PDF mirrors the original 'Introduction to International Legal English' content by Krois-Lindner, Firth & TransLegal.");
+        addText("------------------------------------------------------");
+        addText("Generated from the official course excerpts (provided in unit descriptions). Use notes section to deepen your learning.");
+        doc.save("introduction_legal_english_course.pdf");
+    }
+
+    async function generateIrPdf() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.text("An Introduction to International Relations", 40, 45);
+        doc.setFontSize(10);
+        doc.text("Origins, traditions, and the 'Great Divide' – Based on Devetak, Burke & George", 40, 68);
+        doc.line(40, 80, 550, 80);
+        let y = 105;
+        const addIRText = (text, fontSize = 10) => {
+            if (y > 750) { doc.addPage(); y = 40; }
+            doc.setFontSize(fontSize);
+            const lines = doc.splitTextToSize(text, 500);
+            doc.text(lines, 40, y);
+            y += (lines.length * (fontSize + 2.5)) + 5;
+        };
+        addIRText("📖 CORE CONCEPTS & THEORETICAL TRADITIONS", 12);
+        addIRText("• What is IR? Relations among sovereign states, anarchy vs hierarchy. The 'Great Divide' separates domestic (hierarchical) from international (anarchical) politics.");
+        addIRText("• Realism (Thucydides, Hobbes, Waltz): states seek power, security dilemma, recurrence of war.");
+        addIRText("• Liberalism (Kant, Locke, Mill): cooperation through institutions, international law, economic interdependence.");
+        addIRText("• The English School / Rationalism (Grotius, Bull): states form an 'anarchical society' with shared norms and diplomacy.");
+        addIRText("• Marxism & Critical Theory: capitalist structures, inequality, and global hierarchies (Cox, Linklater).");
+        addIRText(" ");
+        addIRText("🕊️ HISTORICAL ORIGINS: The discipline emerged after WWI (1919) with the first Chair at Aberystwyth. The League of Nations and the Permanent Court of International Justice institutionalized liberal hopes.");
+        addIRText("📜 'The Melian Dialogue' – Thucydides: 'the strong do what they can and the weak suffer what they must' – a core realist touchstone.");
+        addIRText("⚖️ Anarchy Problematique: absence of world government, yet order is achieved through balances of power and international regimes.");
+        addIRText(" ");
+        addIRText("📘 This summary includes material from the excerpt provided (Cambridge University Press). Ideal for revision alongside your notes.");
+        addIRText("------------------------------------------------------------------");
+        addIRText("Key authors: Carr, Bull, Waltz, Wendt, Holsti. The discipline has evolved from 'traditional' state-centric agenda to 'new' agenda (global governance, human rights, environment).");
+        doc.save("international_relations_course_excerpt.pdf");
+    }
+
+    // ---- initial load & event binding ----
+    function init() {
+        loadCourses();
+        renderLegalCourses();
+        renderIrCourses();
+        document.getElementById('addLegalCourseBtn').addEventListener('click', addLegalCourse);
+        document.getElementById('addIrCourseBtn').addEventListener('click', addIrCourse);
+        document.getElementById('downloadLegalPdf').addEventListener('click', generateLegalEnglishPdf);
+        document.getElementById('downloadIrPdf').addEventListener('click', generateIrPdf);
+        // optional: press Enter on add fields
+        document.getElementById('newLegalCourseName').addEventListener('keypress', (e) => { if(e.key === 'Enter') addLegalCourse(); });
+        document.getElementById('newIrCourseName').addEventListener('keypress', (e) => { if(e.key === 'Enter') addIrCourse(); });
+    }
+    init();
+</script>
+</body>
+</html>
